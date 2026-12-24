@@ -1,0 +1,17 @@
+{
+  "name": "christmas-card",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 5180 --bind 127.0.0.1",
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/gowun-batang": "^5.3.1",
+    "@fontsource/pinyon-script": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "three": "^0.188.0"
+  }
+}

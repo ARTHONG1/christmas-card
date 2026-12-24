@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>크리스마스 오행시 카드</title>
+<meta name="description" content="카드가 도착했어요. 눌러서 열어 보세요.">
+<meta name="theme-color" content="#05070f">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="크리스마스 카드가 도착했어요">
+<meta property="og:description" content="눌러서 카드를 열어 보세요.">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{URL}}og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236d0c18'/%3E%3Cpath d='M16 4l2.6 7.4L26 14l-7.4 2.6L16 28l-2.6-11.4L6 14l7.4-2.6z' fill='%23f3c469'/%3E%3C/svg%3E">
+<style>/*FONTS*/</style>
+<style>
+:root{--ink:#2b1712;--wine:#7a0f1c;--gold:#f0cd87;--cream:#fbf1dc;--paper:#f6ead0;--serif:"Gowun Batang",AppleMyungjo,"Nanum Myeongjo",serif;--sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--safe:max(20px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#04060d;color:var(--cream);overflow:hidden;font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
+.flat #gl{display:none}
+.flat body{background:radial-gradient(120% 70% at 70% 0,#1c2c55 0,#0a1022 55%,#04060d 100%)}
+.layer{position:fixed;inset:0;transition:opacity .7s ease,visibility .7s;opacity:0;visibility:hidden}
+.layer.on{opacity:1;visibility:visible}
+
+#load{display:grid;place-items:center;background:#04060d;z-index:9;transition-duration:1s}
+#load i{display:block;width:120px;height:1px;background:rgba(240,205,135,.22);overflow:hidden}
+#load i::after{content:"";display:block;height:100%;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:0 50%;transition:transform .35s}
+
+.foot{position:absolute;left:0;right:0;bottom:0;padding:110px 24px calc(var(--safe) + 14px);text-align:center;background:linear-gradient(transparent,rgba(4,5,10,.62) 45%,rgba(4,5,10,.88));text-wrap:balance}
+.foot h1{font:700 27px/1.4 var(--serif);letter-spacing:-.01em;color:#fff6e2}
+.foot p{margin:6px 0 20px;color:rgba(251,241,220,.86);font-size:15px;word-break:keep-all}
+.row{display:flex;gap:10px;justify-content:center}
+.btn{min-height:52px;padding:0 24px;border-radius:4px;font:700 17px/1 var(--serif);background:var(--wine);color:#fff1cf;box-shadow:inset 0 0 0 1px rgba(240,205,135,.75),inset 0 0 0 4px var(--wine),inset 0 0 0 5px rgba(240,205,135,.3);transition:background .2s,transform .2s}
+.btn:active{transform:scale(.98)}
+.btn.sub{background:rgba(8,10,20,.45);box-shadow:inset 0 0 0 1px rgba(240,205,135,.5);color:var(--cream)}
+@media(hover:hover){.btn:hover{background:#941626}.btn.sub:hover{background:rgba(30,34,58,.7)}}
+
+#closed{cursor:pointer}
+#closed .foot{pointer-events:none}
+#closed .foot p{margin:0;font:700 19px/1.5 var(--serif);color:#fff3d6;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.5}}
+#hit{position:absolute;inset:0;width:100%;height:100%}
+
+#show{cursor:pointer}
+#line{position:absolute;left:0;right:0;bottom:0;padding:120px 28px calc(var(--safe) + 11vh);min-height:46%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(transparent,rgba(3,5,12,.66) 42%,rgba(3,5,12,.86));opacity:0;transition:opacity .5s}
+#line.on{opacity:1}
+#line b{display:block;font:700 68px/1 var(--serif);color:var(--gold);background:linear-gradient(170deg,#fff3cd 12%,#f0c56c 46%,#b97a2a 62%,#ffe5a4 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;padding:.06em .05em}
+#line p{font:700 clamp(21px,6vw,27px)/1.62 var(--serif);max-width:15em;text-align:center;color:#fffaf0;text-shadow:0 1px 14px rgba(0,0,0,.7);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.w{display:inline-block}.w.long{display:inline}
+.c{display:inline-block;opacity:0;animation:ink .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*52ms + .1s)}
+@keyframes ink{0%{opacity:0;transform:translateY(.35em);filter:blur(7px);color:#ffcf73}60%{color:#ffe2a0}100%{opacity:1;transform:none;filter:none;color:inherit}}
+
+#poem{position:absolute;left:0;right:0;bottom:0;max-height:62%;padding:90px 26px calc(var(--safe) + 84px);overflow:auto;display:flex;flex-direction:column;align-items:center;background:linear-gradient(transparent,rgba(3,5,12,.7) 26%,rgba(3,5,12,.9));opacity:0;transition:opacity 1.2s;pointer-events:none}
+#poem.on{opacity:1;pointer-events:auto}
+#poem ol{list-style:none;padding:0;max-width:23em;margin:auto}
+#poem li{display:flex;gap:.42em;font:700 17px/1.55 var(--serif);color:#fdf4e1;word-break:keep-all;overflow-wrap:anywhere;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;transition-delay:calc(var(--n)*.22s + .3s);text-shadow:0 1px 10px rgba(0,0,0,.7)}
+#poem.on li{opacity:1;transform:none}
+#poem li+li{margin-top:6px}
+#poem li b{flex:none;color:#ffd27c;font-size:25px;line-height:1.05}
+#poem .by{align-self:flex-end;margin-left:auto;margin-top:14px;font-size:16px;color:#f0cd87}
+#after{position:absolute;left:0;right:0;bottom:calc(var(--safe) + 4px);opacity:0;visibility:hidden;transition:opacity .8s 1.6s,visibility 0s 1.6s;padding:0 20px}
+#after.on{opacity:1;visibility:visible}
+#after .btn{min-height:48px;font-size:16px;padding:0 20px}
+
+.top{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(4,6,14,.4);color:#fbe9c4}
+.top svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top .off,.top[aria-pressed=true] .wave{display:none}.top[aria-pressed=true] .off{display:inline}
+
+.sheet{background:rgba(3,4,9,.58);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:4}
+.leaf{position:relative;width:min(560px,calc(100% - 24px));margin:max(12px,env(safe-area-inset-top)) auto var(--safe);padding:34px 26px 28px;color:var(--ink);background:var(--paper);border-radius:3px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.leaf::before{content:"";position:absolute;inset:9px;border:1px solid #c79a4c;outline:1px solid rgba(199,154,76,.45);outline-offset:-4px;pointer-events:none;border-radius:2px}
+.leaf>*{position:relative}
+.leaf h2{font:700 24px/1.4 var(--serif);color:var(--wine);text-align:center;margin-bottom:18px}
+.leaf .btn.sub{background:transparent;color:var(--wine);box-shadow:inset 0 0 0 1px rgba(122,15,28,.45)}
+@media(hover:hover){.leaf .btn.sub:hover{background:rgba(122,15,28,.07)}}
+.leaf :focus-visible{outline-color:var(--wine)}
+.x{position:absolute!important;top:12px;right:12px;width:44px;height:44px;font-size:26px;line-height:1;color:var(--wine);z-index:1}
+.f{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid rgba(122,60,30,.32);transition:border-color .2s}
+.f:focus-within{border-color:var(--wine);box-shadow:0 1px 0 var(--wine)}
+.f input,.f textarea{flex:1;min-width:0;width:100%;padding:10px 0;font:700 18px/1.55 var(--serif);color:var(--ink);outline:0!important;resize:none;overflow:hidden;display:block}
+.f ::placeholder{color:rgba(43,23,18,.52);font-weight:700}
+.f span{font:700 16px var(--serif);color:var(--wine);white-space:nowrap}
+.v{align-items:flex-start;margin-top:6px}
+.v b{flex:none;width:42px;padding-top:7px;font:700 28px/1.2 var(--serif);color:var(--wine)}
+.v.bad{border-color:#b3121f;box-shadow:0 1px 0 #b3121f}
+.names{margin-top:16px;justify-content:flex-end}.names input{text-align:right}
+#msg{min-height:26px;margin:12px 0 6px;text-align:center;font-size:15px;color:#a01220}
+.leaf .row .btn{flex:1;padding:0 12px}
+.note{margin-top:16px;font-size:13.5px;line-height:1.6;color:rgba(43,23,18,.78);text-align:center;word-break:keep-all;text-wrap:balance}
+.note a{color:inherit}
+#done .leaf{margin-top:max(12px,18vh)}
+#url{width:100%;padding:13px 12px;margin-bottom:12px;background:#fffaf0;border:1px solid rgba(122,60,30,.3);font-size:14px;text-overflow:ellipsis;color:var(--ink)}
+#done .row+.row{margin-top:10px}
+#toast{min-height:24px;margin-top:10px;text-align:center;font-size:15px;color:var(--wine)}
+
+@media(min-aspect-ratio:9/10){
+  .foot{padding-top:70px;padding-bottom:26px}.foot h1{font-size:24px}.foot p{margin-bottom:14px}
+  #line{left:46%;top:0;min-height:0;padding:0 6vw 0 3vw;align-items:flex-start;background:linear-gradient(90deg,transparent,rgba(3,5,12,.62) 34%,rgba(3,5,12,.78))}
+  #line b{font-size:clamp(60px,12vh,104px)}#line p{text-align:left;font-size:clamp(22px,min(3vw,5.6vh),38px)}
+  #poem{left:48%;top:0;max-height:none;padding:30px 5vw 96px 4vw;align-items:flex-start;background:linear-gradient(90deg,transparent,rgba(3,5,12,.6) 34%,rgba(3,5,12,.76))}
+  #poem ol{margin:auto 0}#poem li{font-size:clamp(16px,min(1.75vw,4.1vh),25px)}#poem li b{font-size:1.5em}#poem li+li{margin-top:.55em}
+  #after{left:48%;bottom:28px;padding:0 5vw 0 4vw}#after .row{justify-content:flex-start}
+  .leaf{padding:36px 44px 30px}
+}
+@media(max-height:520px) and (min-aspect-ratio:9/10){.foot{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:40px;padding-bottom:14px}.foot p{margin:0}#home .foot p{display:none}#poem{padding-bottom:78px}#after{bottom:14px}#done .leaf{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){.c{animation-name:plain;animation-delay:0s}#closed .foot p{animation:none}@keyframes plain{to{opacity:1}}#poem li{transform:none;transition-delay:0s}}
+.flat #poem{top:0;left:0;max-height:none;background:none;padding-top:70px}
+.flat #line{display:none}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<section id="home" class="layer"><div class="foot">
+  <div><h1>크리스마스 오행시 카드</h1><p>다섯 줄을 쓰면, 열어 볼 수 있는 카드가 돼요.</p></div>
+  <div class="row"><button class="btn" id="write">카드 쓰기</button><button class="btn sub" id="sample">예시 보기</button></div>
+</div></section>
+
+<section id="closed" class="layer"><button id="hit" aria-label="카드 열기"></button><div class="foot"><p>카드를 눌러 열어 보세요</p></div></section>
+
+<section id="show" class="layer">
+  <div id="line" aria-live="polite"><b aria-hidden="true"></b><p></p></div>
+  <div id="poem"><ol></ol></div>
+  <div id="after"><div class="row"><button class="btn sub" id="again">다시 보기</button><button class="btn" id="mine">나도 카드 만들기</button></div></div>
+</section>
+
+<section id="form" class="layer sheet" aria-label="카드 쓰기"><form class="leaf" autocomplete="off" novalidate>
+  <button type="button" class="x" id="close" aria-label="닫기">×</button>
+  <h2>크리스마스 오행시</h2>
+  <label class="f"><input id="to" placeholder="받는 사람" aria-label="받는 사람" enterkeyhint="next"><span>에게</span></label>
+  <div id="verses"></div>
+  <label class="f names"><input id="from" placeholder="보내는 사람" aria-label="보내는 사람" enterkeyhint="done"><span>드림</span></label>
+  <p id="msg" role="alert"></p>
+  <div class="row"><button type="button" class="btn sub" id="preview">미리 보기</button><button type="submit" class="btn">링크 만들기</button></div>
+  <p class="note">쓴 내용은 서버에 저장되지 않고 링크 안에만 담겨요. 링크를 받은 사람은 누구나 읽을 수 있어요.</p>
+</form></section>
+
+<section id="done" class="layer sheet" aria-label="완성된 링크"><div class="leaf">
+  <button type="button" class="x" id="closeDone" aria-label="닫기">×</button>
+  <h2>카드가 완성됐어요</h2>
+  <input id="url" readonly aria-label="카드 링크">
+  <div class="row"><button class="btn" id="share">보내기</button><button class="btn" id="copy">링크 복사</button></div>
+  <div class="row"><button class="btn sub" id="edit">고쳐 쓰기</button><button class="btn sub" id="see">받는 화면 보기</button></div>
+  <p id="toast" role="status"></p>
+</div></section>
+
+<button class="top" id="mute" aria-label="소리 끄기" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<div id="load" class="layer on" role="status" aria-label="카드를 준비하고 있어요"><i></i></div>
+<noscript><style>#load{display:none}</style><p style="position:fixed;inset:0;display:grid;place-items:center">카드를 보려면 자바스크립트를 켜 주세요.</p></noscript>
+<!--SCRIPT-->
+</body>
+</html>
