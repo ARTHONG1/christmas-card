@@ -110,7 +110,7 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
     }
     now = q;
     // 트리 돌리기. 마지막 장면에서는 천천히 돌며 꾸민 장식을 모두 보여 준다
-    if (wantSpin && !calm) yawTo += dt * .13; yaw += (yawTo - yaw) * (1 - Math.exp(-dt * (mode === 'dress' ? 11 : 3))); world.turn.rotation.y = yaw; dress.step(dt);
+    if (wantSpin && !calm) yawTo += dt * .13; yaw += (yawTo - yaw) * (1 - Math.exp(-dt * (mode === 'dress' ? 11 : 3))); world.turn.rotation.y = yaw; dress.step(dt); world.props.step(calm ? 0 : t);
     // 카드: 별에서 튀어나와 돌며 내려앉고, 그 자리에서 둥실거린다
     const flat = mode === 'enter' ? 1 - smooth(.2, 1.7, s) : 1, out = 1 - Math.pow(1 - fly, 3), G = card.group, side = tall ? 0 : clamp((aspect - .9) / .7); land += dt; G.visible = mode !== 'dress' && mode !== 'line' && mode !== 'end' && fly > .01 && q.p.z > -.5;
     if (G.visible) { G.position.set(Math.sin(out * Math.PI) * 2.2, lerp(BASE + TALL, 0, out) + Math.sin(out * Math.PI) * 1.6 + (calm ? 0 : .09 * Math.sin(t * 1.1) * flat * fly), lerp(TZ + 2, 0, out)); G.scale.setScalar(lerp(.06, 1, smooth(0, .85, out))); G.rotation.set(-.13 * flat + (1 - out) * .7, (-.3 * side + (tall ? .1 * Math.sin(t * .55) : .05 * Math.sin(t * .55))) * flat - (1 - out) * 11, (1 - out) * .8 + .015 * Math.sin(t * .8) * flat); }

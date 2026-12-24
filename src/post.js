@@ -27,8 +27,8 @@ void main(){ vec4 c = texture2D(t, vUv); vec3 s = c.rgb; float tot = 1., big = a
   const mOut = mat(`${NOISE}${COC} uniform sampler2D t, tDof, tBloom; uniform float uTime, fade, aspect;
 vec3 film(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
 void main(){ vec3 c = texture2D(t, vUv).rgb; vec4 b = texture2D(tDof, vUv); c = mix(c, b.rgb, smoothstep(1., 3., max(abs(coc(vUv)), b.a)));
-  c += texture2D(tBloom, vUv).rgb*.34; vec2 q = (vUv-.5)*vec2(min(aspect, 1.25), 1.); c *= 1.-smoothstep(.3, .95, length(q))*.62;
-  c = film(c*.92); float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, 1.08); c = mix(c, c*vec3(.94,1.,1.09), (1.-l)*.35);
+  c += texture2D(tBloom, vUv).rgb*vec3(.46,.40,.36); vec2 q = (vUv-.5)*vec2(min(aspect, 1.25), 1.); c *= 1.-smoothstep(.3, .95, length(q))*.56;
+  c = film(c*.92); float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, 1.13); c *= mix(vec3(1.005,.972,1.045), vec3(1.045,1.,.925), smoothstep(.02,.55,l)); // 그늘은 자줏빛, 빛은 촛불빛
   c = pow(max(c, 0.), vec3(1./2.2)); c += (h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.022; gl_FragColor = vec4(c*fade, 1.); }`,
     { ...lens, t: v(main.texture), tDof: v(dof.texture), tBloom: v(chain[0].texture), uTime: U.uTime, fade: v(1), aspect: v(1) });
   return {

@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lerp, U, NOISE, FOG, TZ, LAMP, road, ground, peaks } from './util.js';
 import { MOON, HOME, fir, grove } from './world.js';
 import { bulbs } from './pine.js';
+import { strands, phase, PARTY } from './props.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), v = value => ({ value });
 // 드론이 도는 원 안과 카드가 뜨는 앞마당은 비워 둔다
@@ -18,10 +19,12 @@ function house() {
 }
 function village(r) {
   const at = []; for (let i = 0; i < 900 && at.length < 46; i++) { const near = at.length < 34, z = near ? lerp(26, 118, r()) : lerp(TZ - 34, 22, r()), x = (near ? road(z) : 0) + (r() < .5 ? -1 : 1) * lerp(near ? 6.2 : 24, near ? 30 : 46, r() ** 1.4); if (open(x, z) || at.some(q => Math.hypot(q[0] - x, q[1] - z) < 6.4) || Math.hypot(x - HOME.x, z - HOME.z) < 12 || peaks(x, z) > 5) continue; at.push([x, z, lerp(.85, 1.3, r()), Math.atan2(road(z) - x, 3) * .55 + (r() - .5) * .5]); }
-  const m = new THREE.InstancedMesh(house(), new THREE.ShaderMaterial({ uniforms: { uAir: U.uAir, uTime: U.uTime, uMoon: v(MOON) }, vertexShader: 'attribute float aT; varying float vT, vD, vR; varying vec3 vN, vP; void main(){ vec4 e = modelViewMatrix*instanceMatrix*vec4(position,1.); vT = aT; vP = position; vN = normalize(mat3(instanceMatrix)*normal); vD = -e.z; vR = fract(instanceMatrix[3].x*3.7); gl_Position = projectionMatrix*e; }', fragmentShader: `varying float vT, vD, vR; varying vec3 vN, vP; uniform float uTime; uniform vec3 uMoon; ${NOISE}${FOG} void main(){ vec3 N = normalize(vN); float k = .5+.5*dot(N, normalize(vec3(uMoon.x,.7,-.5))); vec3 light = vec3(.05,.08,.15)+vec3(.26,.36,.6)*k*k;
+  const m = new THREE.InstancedMesh(house(), new THREE.ShaderMaterial({ uniforms: { uAir: U.uAir, uTime: U.uTime, uMoon: v(MOON) }, vertexShader: 'attribute float aT; varying float vT, vD, vR; varying vec3 vN, vP; void main(){ vec4 e = modelViewMatrix*instanceMatrix*vec4(position,1.); vT = aT; vP = position; vN = normalize(mat3(instanceMatrix)*normal); vD = -e.z; vR = fract(instanceMatrix[3].x*3.7); gl_Position = projectionMatrix*e; }', fragmentShader: `varying float vT, vD, vR; varying vec3 vN, vP; uniform float uTime; uniform vec3 uMoon; ${NOISE}${FOG} void main(){ vec3 N = normalize(vN); float k = .5+.5*dot(N, normalize(vec3(uMoon.x,.7,-.5))); vec3 light = vec3(.080,.078,.135)+vec3(.32,.33,.48)*k*k;
   vec3 c = vT < .5 ? vec3(.30,.17,.10)*light*(.75+.25*step(.12, fract(vP.y*3.4))) + vec3(1.,.45,.13)*.05*smoothstep(2.6,.4,vP.y) : vT < 1.5 ? vec3(.8,.87,.98)*light + vec3(1.,.5,.16)*.04 : vT < 2.5 ? vec3(3.7,1.72,.5)*(.8+.35*vR)*(.94+.06*sin(uTime*3.+vR*40.)) : vec3(.34,.05,.04)*(light+.1);
   if(vT > 1.5 && vT < 2.5 && abs(N.y) > .5) c *= .1; gl_FragColor = vec4(night(c, vD), 1.); }` }), at.length);
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(); at.forEach(([x, z, s, a], i) => m.setMatrixAt(i, M.compose(V(x, ground(x, z) - .1, z), Q.setFromAxisAngle(V(0, 1, 0), a), V(s, s, s)))); m.frustumCulled = false; return { m, at };
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(); at.forEach(([x, z, s, a], i) => m.setMatrixAt(i, M.compose(V(x, ground(x, z) - .1, z), Q.setFromAxisAngle(V(0, 1, 0), a), V(s, s, s)))); m.frustumCulled = false;
+  // 처마마다 늘어진 색전구
+  const eave = [], P = V(); at.forEach((_, i) => { m.getMatrixAt(i, M); for (const s of [-1, 1]) for (let j = 0; j < 9; j++) eave.push({ p: P.set(lerp(-1.8, 1.8, j / 8), 1.84 - .06 * (j % 2), s * 1.52).applyMatrix4(M).clone(), ph: phase((i + j) % 4, i + j * 3) }); }); m.add(bulbs(eave, { size: .07, base: 1000, power: 1, hue: PARTY })); return { m, at };
 }
 
 function lanterns() {
@@ -51,5 +54,6 @@ export function makeVista(rich) {
     if (open(x, z) || (Math.abs(x) < 55 && z > TZ - 62 && z < TZ + 9) || Math.abs(x - road(z)) < 6.5 || peaks(x, z) > 30 * (.5 + r()) || cell.has(key(x, z)) || at.some(q => Math.hypot(q[0] - x, q[1] - z) < 4.3)) continue;
     cell.set(key(x, z), 1); wood.push([x, z, lerp(4.6, 10.5, r()), r() * 6]);
   }
+  const lit = wood.filter(([x, z]) => z > -14 && z < 122 && Math.abs(x - road(z)) < 20).filter((_, i) => i % 4 === 0).slice(0, 56); G.add(strands(lit, rich ? 22 : 16, 1.05)); // 길가의 불 켜진 전나무
   const h = halo(rich ? 620 : 380); G.add(grove(fir(6, 14), wood), m, halos(at), lamp.m, lamp.glow, h.m); return { group: G, halo: h, wood, at };
 }
