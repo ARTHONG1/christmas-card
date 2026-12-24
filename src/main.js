@@ -1,25 +1,25 @@
 import { makeStage } from './stage.js';
 import { makeAudio } from './audio.js';
-import { WORD, MAX, encode, decode, tidy, fit, chars } from './link.js';
+import { MAX, encode, decode, tidy, letter, pages, chars } from './link.js';
 import { KINDS, TINTS, ROPES, LAMPS, TOPS, MAX as FULL, blank } from './tree.js';
 import { auto, settle } from './dress.js';
 
 const $ = id => document.getElementById(id), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const HINT = ['크게 웃을 일이 많았던 올해,', '리본처럼 예쁘게 이어진 우리.', '스쳐 가는 추운 날에도', '마음만은 늘 따뜻하길.', '스물네 시간 행복한 성탄절 보내!'];
-const SAMPLE = { to: '', from: '', lines: HINT, tree: auto(10, 48) };
+const SAMPLE = { to: '', from: '', text: '올 한 해 정말 고마웠어요.\n힘든 날에도 웃을 수 있었던 건\n당신이 곁에 있어 준 덕분이에요.\n\n오늘은 세상에서 제일\n따뜻한 크리스마스 보내요.', tree: auto(10, 48) };
+const scenes = c => c.lines ?? pages(c.text); // 예전 오행시 카드는 한 줄이 한 장면이다
 const received = decode(location.hash), broken = location.hash.length > 1 && !received;
 let card = received ?? SAMPLE, view = '', stage = null, mine = false, link = ''; // mine: 내가 쓰는 카드를 미리 보는 중
 const sound = makeAudio(), safe = f => (...a) => { try { return f(...a); } catch (e) { console.warn('소리 없이 이어 간다', e); } }; // 소리가 막혀도 카드는 열린다
 const audio = Object.fromEntries(['warm', 'unlock', 'open', 'inside', 'music', 'chime', 'pop', 'strew', 'stop', 'mute', 'sleep'].map(k => [k, safe(sound[k])])), layers = ['home', 'closed', 'show', 'dress', 'form', 'done'];
 
-const cover = c => c.to ? c.to + '에게' : c === SAMPLE ? '크리스마스 오행시' : '소중한 당신에게';
+const cover = c => c.to ? c.to + '에게' : '소중한 당신에게';
 async function letters(text) { // 카드에 새길 글자의 글꼴을 먼저 받는다. 늦으면 기본 글꼴로 간다
-  const f = document.fonts; if (f) await Promise.race([Promise.allSettled([f.load('700 50px "SUIT Variable"', text), f.load('800 90px "SUIT Variable"', 'Merry Christmas' + WORD.join(''))]), new Promise(r => setTimeout(r, 5000))]);
+  const f = document.fonts; if (f) await Promise.race([Promise.allSettled([f.load('700 50px "SUIT Variable"', text), f.load('800 90px "SUIT Variable"', 'Merry Christmas')]), new Promise(r => setTimeout(r, 5000))]);
 }
 const still = v => v === 'form' || v === 'done';
 function show(v) {
   view = v; for (const l of layers) $(l).classList.toggle('on', l === v); $('mute').hidden = !(v === 'show' && !root.classList.contains('flat'));
-  if (v !== 'show') { $('line').classList.remove('on'); $('poem').classList.remove('on'); $('after').classList.remove('on'); }
+  if (v !== 'show') { $('line').classList.remove('on'); $('letter').classList.remove('on'); $('after').classList.remove('on'); }
   if (stage) still(v) ? stage.pause() : document.hidden || stage.run();
 }
 // 휴대폰의 뒤로 가기로 앞 단계에 돌아간다. 쓰던 내용은 이 화면에만 있고 어디에도 저장하지 않는다
@@ -28,19 +28,17 @@ const back = () => history.state?.v ? history.back() : openHome();
 addEventListener('popstate', e => { const v = e.state?.v; audio.stop(); v === 'dress' ? openDress(true) : v === 'form' || v === 'preview' || v === 'done' ? openForm(true) : location.hash.length > 1 ? 0 : openHome(); });
 function openHome() { mine = false; audio.stop(); stage?.tree(SAMPLE.tree); if (stage && view !== 'home') { stage.run(); stage.card(true); } show('home'); }
 
-// ── 시를 화면에 올린다. 사용자가 쓴 글은 언제나 글자로만 넣는다
+// ── 메시지를 화면에 올린다. 사용자가 쓴 글은 언제나 글자로만 넣는다
 function writeLine(i) {
-  const p = $('line').querySelector('p'), text = card.lines[i]; $('line').querySelector('b').textContent = WORD[i]; $('line').dataset.i = i; p.textContent = ''; p.setAttribute('aria-label', text); let n = 0;
-  text.split(' ').forEach((w, k) => { if (k) p.append(' '); const cs = chars(w), box = document.createElement('span'); box.className = cs.length > 11 ? 'w long' : 'w'; box.ariaHidden = 'true'; for (const c of cs) { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--i', n++); s.textContent = c; box.append(s); } p.append(box); });
+  const p = $('line').querySelector('p'), text = scenes(card)[i]; $('line').dataset.i = i; p.textContent = ''; p.classList.toggle('more', chars(text).length > 46); p.setAttribute('aria-label', text.replace(/\n/g, ' ')); let n = 0;
+  text.split('\n').forEach((row, r) => { if (r) p.append(document.createElement('br')); row.split(' ').forEach((w, k) => { if (k) p.append(' '); const cs = chars(w), box = document.createElement('span'); box.className = cs.length > 11 ? 'w long' : 'w'; box.ariaHidden = 'true'; for (const c of cs) { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--i', n++); s.textContent = c; box.append(s); } p.append(box); }); });
   $('line').classList.add('on');
 }
-function writePoem() {
-  const ol = $('poem').querySelector('ol'); ol.textContent = '';
-  card.lines.forEach((t, i) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = WORD[i]; s.textContent = t.slice(WORD[i].length).trimStart(); li.ariaLabel = t; li.style.setProperty('--n', i); li.append(b, s); ol.append(li); });
-  if (card.from) { const li = document.createElement('li'); li.className = 'by'; li.style.setProperty('--n', 5); li.textContent = card.from + ' 드림'; ol.append(li); }
+function writeLetter() { // 마지막에 펼쳐지는 편지 한 장
+  $('letterTo').textContent = card.to ? card.to + '에게' : ''; $('letterText').textContent = card.text; $('letterFrom').textContent = card.from ? card.from + ' 드림' : ''; for (const k of ['letterTo', 'letterFrom']) $(k).hidden = !$(k).textContent;
   $('mine').textContent = mine ? '링크 만들기' : '나도 만들기';
 }
-function ending() { writePoem(); $('line').classList.remove('on'); $('poem').scrollTop = 0; $('poem').classList.add('on'); $('after').classList.add('on'); }
+function ending() { writeLetter(); $('line').classList.remove('on'); $('paper').scrollTop = 0; $('letter').classList.add('on'); $('after').classList.add('on'); }
 
 const landed = () => { $('closed').classList.add('ready'); };
 const hooks = {
@@ -50,8 +48,8 @@ const hooks = {
 };
 function play() {
   if (stage && !root.classList.contains('flat') && stage.state.mode === 'drone' && !$('closed').classList.contains('ready')) { stage.hurry(); return; } // 날아오는 중이면 카드 앞으로 건너뛴다. 내려앉은 뒤에는 바로 연다
-  $('poem').classList.remove('on'); $('after').classList.remove('on'); show('show');
-  if (!stage || root.classList.contains('flat')) return ending(); audio.unlock(); stage.play(card.lines.map(l => chars(l).length));
+  $('letter').classList.remove('on'); $('after').classList.remove('on'); show('show');
+  if (!stage || root.classList.contains('flat')) return ending(); audio.unlock(); stage.play(scenes(card).map(l => chars(l).length));
 }
 function closeCard() { audio.stop(); $('closed').querySelector('b').textContent = card.to ? `${card.to}에게 온 카드` : '카드가 도착했어요'; stage?.tree(card.tree ?? null); $('closed').classList.remove('ready'); stage?.run(); stage?.card(false); show('closed'); if (!stage || calm) landed(); }
 
@@ -113,21 +111,17 @@ $('near').onclick = () => { const v = stage.zoom < 1.3; stage.zoom = v ? 2.1 : 1
 $('dressBack').onclick = () => back(); $('dressNext').onclick = () => { choose(null); openForm(); };
 
 // ── 쓰기
-const field = WORD.map((c, i) => {
-  const l = document.createElement('label'), b = document.createElement('b'), t = document.createElement('textarea'); l.className = 'f v'; b.textContent = c; b.ariaHidden = 'true'; t.rows = 1; t.placeholder = HINT[i]; t.setAttribute('aria-label', `${i + 1}번째 줄, ‘${c}’로 시작`); t.enterKeyHint = 'next'; l.append(b, t); $('verses').append(l);
-  t.addEventListener('blur', () => { t.value = t.value.trim() === c || !t.value.trim() ? '' : fit(t.value, i); grow(t); });
-  t.addEventListener('input', e => { l.classList.remove('bad'); $('msg').textContent = ''; if (!e.isComposing && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); const n = chars(t.value).length; if (!e.isComposing && n > MAX.line) t.value = chars(t.value).slice(0, MAX.line).join(''); if (n > MAX.line - 1) $('msg').textContent = `한 줄은 ${MAX.line}자까지 쓸 수 있어요.`; grow(t); });
-  t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); (field[i + 1] ?? $('from')).focus(); } }); return t;
-});
-function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+const area = $('text');
+function grow() { area.style.height = 'auto'; area.style.height = area.scrollHeight + 'px'; $('size').textContent = `${chars(area.value).length} / ${MAX.text}`; }
+area.addEventListener('input', e => { area.parentNode.classList.remove('bad'); $('msg').textContent = ''; if (!e.isComposing && chars(area.value).length > MAX.text) { area.value = chars(area.value).slice(0, MAX.text).join(''); $('msg').textContent = `메시지는 ${MAX.text}자까지 쓸 수 있어요.`; } grow(); });
+area.addEventListener('compositionend', () => area.dispatchEvent(new Event('input')));
 for (const id of ['to', 'from']) $(id).addEventListener('input', e => { if (!e.isComposing) e.target.value = chars(e.target.value).slice(0, MAX.name).join(''); });
-$('to').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); field[0].focus(); } });
+$('to').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('text').focus(); } });
 function draft() {
-  document.activeElement?.blur?.(); const bad = field.findIndex(t => !t.value.trim()); field.forEach((t, i) => t.parentNode.classList.toggle('bad', i === bad));
-  if (bad >= 0) { $('msg').textContent = `${bad + 1}번째 줄 ‘${WORD[bad]}’를 채워 주세요.`; field[bad].focus(); return null; }
-  return { to: tidy($('to').value, MAX.name), from: tidy($('from').value, MAX.name), lines: field.map((t, i) => fit(t.value, i)), tree };
+  document.activeElement?.blur?.(); const text = letter(area.value); area.parentNode.classList.toggle('bad', !text); if (!text) { $('msg').textContent = '전하고 싶은 메시지를 적어 주세요.'; area.focus(); return null; }
+  return { to: tidy($('to').value, MAX.name), from: tidy($('from').value, MAX.name), text, tree };
 }
-function openForm(quiet) { audio.stop(); if (quiet !== true) forward('form'); mine = false; $('msg').textContent = ''; if (stage) { stage.tree(tree); fitDeckStill(); } show('form'); field.forEach(grow); $('form').scrollTop = 0; }
+function openForm(quiet) { audio.stop(); if (quiet !== true) forward('form'); mine = false; $('msg').textContent = ''; if (stage) { stage.tree(tree); fitDeckStill(); } show('form'); grow(); $('form').scrollTop = 0; }
 function fitDeckStill() { if (view === 'dress') return; stage.dress(.4, 0); stage.skip(2); } // 글 쓰는 화면 뒤에도 내 트리가 비친다
 async function preview() { mine = true; forward('preview'); await letters(cover(card)); stage?.name(cover(card)); closeCard(); }
 function finish() { forward('done'); link = location.origin + location.pathname + '#' + encode(card); $('url').value = link; $('toast').textContent = ''; $('share').hidden = !navigator.share; audio.stop(); show('done'); }
@@ -157,6 +151,6 @@ if (history.state) history.replaceState(null, '', location.href); // 새로 고�
 (async () => {
   try { await letters(cover(card)); stage = await makeStage($('gl'), { name: cover(card), tree: card.tree, hooks, calm, progress: p => $('load').style.setProperty('--p', p) }); stage.intro(!received); addEventListener('orientationchange', () => setTimeout(refit, 250)); }
   catch (e) { console.warn('3D를 쓸 수 없어 글로 보여 준다', e); root.classList.add('flat'); stage = null; }
-  start(); setTimeout(audio.warm, 400); const f = document.fonts; f?.load('700 27px "SUIT Variable"', card.lines.join('')).catch(() => {});
+  start(); setTimeout(audio.warm, 400); const f = document.fonts; f?.load('700 27px "SUIT Variable"', card.text).catch(() => {});
 })();
 window.card = { get stage() { return stage; }, get view() { return view; }, get tree() { return tree; }, get data() { return card; }, sound };

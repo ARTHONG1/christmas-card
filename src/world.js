@@ -7,14 +7,23 @@ import { makeProps, strands, phase, PARTY } from './props.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), v = value => ({ value });
 export const MOON = V(.112, .205, -1).normalize();
-export const WORD = [...'크리스마스'];
 // 다섯 방울의 [나무 위 높이, 각도]. 위에서 아래로 지그재그로 내려온다
 export const BALLS = [[9.3, -.42], [7.55, .4], [5.9, -.3], [4.3, .46], [2.75, -.12]].map(([h, a]) => { const r = girth(h) + .62; return { h, a, r, y: BASE + h, p: V(Math.sin(a) * r, BASE + h, TZ + Math.cos(a) * r) }; });
 
+// 사진관 조명판. 금박과 유리에 또렷한 빛줄기를 만든다
+function panels(k = 1) {
+  const G = new THREE.Group(); for (const [w, h, c, p] of [[9, 13, [7, 4.9, 3], [-13, 11, 11]], [3, 15, [2.2, 3, 5], [16, 5, 4]], [16, 3, [3.4, 1.9, .9], [2, -14, 9]], [4, 4, [5, 3.4, 2], [6, 9, 17]]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); G.add(m); } return G;
+}
+/** 다 지어진 겨울밤을 트리 앞에서 사방으로 찍어, 장식마다 진짜 풍경이 비치게 한다 */
+export function realEnv(renderer, scene, hide) {
+  const at = V(.6, BASE + 5, TZ + 8.5), G = panels(.5), was = hide.map(o => o.visible), keep = [U.uPx, U.uWave, U.uLit, U.uAp, U.uAir].map(u => [u, u.value]); G.position.copy(at); scene.add(G); hide.forEach(o => { o.visible = false; });
+  U.uPx.value = 128; U.uWave.value = 16; U.uLit.value = .42; U.uAp.value = 0; U.uAir.value = 1; const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(scene, 0, .3, 420, { position: at }).texture; p.dispose();
+  keep.forEach(([u, x]) => { u.value = x; }); hide.forEach((o, i) => { o.visible = was[i]; }); scene.remove(G); G.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); return t;
+}
+
 export function makeEnv(renderer) {
-  const s = new THREE.Scene(), add = (g, c, p, look = true) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), side: THREE.DoubleSide })); m.position.set(...p); if (look) m.lookAt(0, 0, 0); s.add(m); }, r = rng(3);
+  const s = new THREE.Scene(), add = (g, c, p) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); }, r = rng(3); s.add(panels());
   s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 p; void main(){ gl_FragColor = vec4(mix(vec3(.10,.045,.025), vec3(.05,.085,.17), smoothstep(-.5,.7,p.y))*(.6+.5*p.z), 1.); }' })));
-  add(new THREE.PlaneGeometry(9, 13), [7, 4.9, 3], [-13, 11, 11]); add(new THREE.PlaneGeometry(3, 15), [2.2, 3, 5], [16, 5, 4]); add(new THREE.PlaneGeometry(16, 3), [3.4, 1.9, .9], [2, -14, 9]); add(new THREE.PlaneGeometry(4, 4), [5, 3.4, 2], [6, 9, 17]);
   for (let i = 0; i < 90; i++) { const a = r() * 6.28, y = r() * 1.7 - .8, q = Math.sqrt(Math.max(0, 1 - y * y)), d = 18; add(new THREE.CircleGeometry(.2 + r() * .3, 10), [16, 8, 2.6], [Math.cos(a) * q * d, y * d, Math.sin(a) * q * d]); }
   const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .012).texture; p.dispose(); return t;
 }
@@ -106,10 +115,18 @@ function candles() {
   const G = new THREE.Group(); G.add(wax, fire); return G;
 }
 
-function letterBall(env, ch, i) {
+// 큰 방울 다섯 개의 금박 무늬: 별, 눈꽃, 하트, 종, 나무. 가운데가 (0,0)이고 크기 1이 방울 무늬 폭이다
+const MOTIF = [
+  g => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? .115 : .29; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); },
+  g => { g.lineWidth = .026; for (let k = 0; k < 6; k++) { g.save(); g.rotate(k * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -.3); for (const [a, b] of [[.1, .06], [.17, .085], [.24, .05]]) for (const s of [-1, 1]) { g.moveTo(0, -a); g.lineTo(s * b, -a - b * .75); } g.stroke(); g.restore(); } },
+  g => { g.beginPath(); g.moveTo(0, .27); g.bezierCurveTo(-.42, .0, -.28, -.3, 0, -.12); g.bezierCurveTo(.28, -.3, .42, .0, 0, .27); g.fill(); },
+  g => { g.beginPath(); g.moveTo(-.24, .15); g.bezierCurveTo(-.13, .08, -.19, -.2, 0, -.22); g.bezierCurveTo(.19, -.2, .13, .08, .24, .15); g.closePath(); g.fill(); g.beginPath(); g.arc(0, .2, .05, 0, 7); g.fill(); g.beginPath(); g.lineWidth = .024; g.arc(0, -.255, .035, 0, 7); g.stroke(); },
+  g => { for (const [y, w, h] of [[-.29, .11, .19], [-.17, .17, .22], [-.02, .23, .23]]) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(w * .4, y + h * .7, w, y + h); g.quadraticCurveTo(0, y + h * 1.14, -w, y + h); g.quadraticCurveTo(-w * .4, y + h * .7, 0, y); g.fill(); } g.fillRect(-.03, .2, .06, .1); },
+];
+function bauble(env, motif, i) {
   const G = new THREE.Group(), hang = new THREE.Group(), R = .62, red = i % 2 === 0;
   hang.add(new THREE.Mesh(new THREE.SphereGeometry(R, 72, 48), new THREE.MeshPhysicalMaterial({ envMap: env, envMapIntensity: 1.2, color: red ? 0xa20815 : 0x0b4d31, metalness: .62, roughness: .17, clearcoat: 1, clearcoatRoughness: .04 })));
-  const maps = foil(640, 640, (g, w) => { g.translate(w / 2, w / 2); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `900 ${w * .56}px "SUIT Variable"`; const m = g.measureText(ch), y = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, x = (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2; g.fillText(ch, x, y);
+  const maps = foil(640, 640, (g, w) => { g.translate(w / 2, w / 2); g.save(); g.scale(w, w); g.lineCap = g.lineJoin = 'round'; motif(g); g.restore();
     for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * w * .43, Math.sin(a) * w * .43, k % 4 ? w * .005 : w * .011, 0, 7); g.fill(); } g.lineWidth = w * .005; g.beginPath(); g.arc(0, 0, w * .4, 0, 7); g.stroke(); }, { alpha: true, gold: 0xffce73, press: 3.4, r: 3 });
   const s = 1.86, skin = new THREE.Mesh(new THREE.SphereGeometry(R * 1.004, 56, 56, Math.PI / 2 - s / 2, s, Math.PI / 2 - s / 2, s), new THREE.MeshStandardMaterial({ ...maps, envMap: env, envMapIntensity: 1.7, transparent: true, emissive: 0xffb347, emissiveMap: maps.map, emissiveIntensity: .1 })); hang.add(skin);
   const gold = new THREE.MeshStandardMaterial({ envMap: env, envMapIntensity: 1.2, color: 0xf0c06a, metalness: 1, roughness: .26 });
@@ -163,7 +180,7 @@ export function makeWorld(env, rich) {
   const tree = pines(spots, { snow: .03, lush: 1, key: [.12, .6, -.72], keyCol: [.42, .6, 1.05], amb: [.08, .12, .13], base: BASE, axis: [0, 0, TZ] }), lights = bulbs(tree.lights, { size: .031, base: BASE }); spin.position.z = TZ; T.position.z = -TZ; spin.add(T); G.add(spin); T.add(tree.mesh, lights); // spin을 돌리면 장식까지 함께 돈다
   const core = new THREE.Mesh(new THREE.ConeGeometry(2.7, TALL - 1.6, 20, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(.004, .010, .008) })); core.position.set(0, BASE + TALL / 2 + .1, TZ); const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.3, .42, 1.6, 14), new THREE.MeshStandardMaterial({ color: 0x3a2214, roughness: 1 })); trunk.position.set(0, BASE + .4, TZ); T.add(core, trunk);
   const M = new THREE.Matrix4(), balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 28, 20), new THREE.MeshStandardMaterial({ envMap: env, envMapIntensity: 1.25, metalness: .88, roughness: .2 }), small.length), tint = [0xb30d1c, 0xe7b04e, 0xf0d9ac, 0x8f0a18, 0xd9983a].map(c => new THREE.Color(c)); small.forEach(([p, s, k], i) => { balls.setMatrixAt(i, M.makeScale(s, s, s).setPosition(p)); balls.setColorAt(i, tint[k * 5 | 0]); }); balls.frustumCulled = false; T.add(balls);
-  const letters = WORD.map((c, i) => letterBall(env, c, i)); letters.forEach(l => T.add(l.G)); const top = star(env); T.add(top.G);
+  const letters = MOTIF.map((m, i) => bauble(env, m, i)); letters.forEach(l => T.add(l.G)); const top = star(env); T.add(top.G);
   const snow = snowfall(rich ? 2600 : 1500), band = ribbon(rich ? 1500 : 800), dome = sky(), props = makeProps(env); G.add(props.G, dome, snowfield(), forest(), cabin(env), gifts(env), candles(), snow, band);
   const moon = new THREE.DirectionalLight(0xb9c0f2, 1.6); moon.position.set(8, 16, TZ - 40); moon.target.position.set(0, 0, TZ); const warm = new THREE.PointLight(0xffa04c, 70, 28, 1.7); warm.position.set(1.5, BASE + 3.4, TZ + 9.5); const porch = new THREE.PointLight(0xffa04a, 26, 12, 2); porch.position.set(HOME.x + 1.6, BASE + 2, HOME.z + 5); G.add(moon, moon.target, warm, porch);
   // 가끔 떨어지는 별똥별

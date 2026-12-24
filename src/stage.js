@@ -5,7 +5,7 @@ import { makeCard } from './card.js';
 import { makeVista } from './vista.js';
 import { makeDress, span } from './dress.js';
 import { angle } from './tree.js';
-import { makeEnv, makeWorld, makeBurst, BALLS, WORD } from './world.js';
+import { makeEnv, makeWorld, makeBurst, realEnv, BALLS, HOME } from './world.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), wait = () => new Promise(r => setTimeout(r, 0)), TAU = Math.PI * 2;
 const pose = (p, tgt, sx, sy, f, ap) => ({ p, tgt, sx, sy, f, ap });
@@ -19,7 +19,7 @@ function glide(K, t) {
 }
 
 /**
- * 카드 한 장의 무대. 드론 → 트리 앞에 카드가 뜸 → 표지가 열림 → 안으로 들어감 → 다섯 방울 → 전경. 따로 트리 꾸미기
+ * 카드 한 장의 무대. 드론 → 트리 앞에 카드가 뜸 → 표지가 열림 → 안으로 들어감 → 방울을 따라 메시지 → 전경. 따로 트리 꾸미기
  * hooks: land(), open(), inside(), glow(), line(i), leave(i), end()
  */
 export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, progress = () => {} }) {
@@ -35,7 +35,8 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
   scene.add(card.group, world.group, vista.group);
   // 조명은 늘 켜 둔다. 켜고 끌 때마다 재질을 다시 컴파일하느라 화면이 멈추는 것을 막는다
   const lamps = []; for (const g of [card.group, world.group]) g.traverse(o => { if (o.isLight) lamps.push(o); }); lamps.forEach(l => { scene.add(l); if (l.target) scene.add(l.target); });
-  const post = makePost(renderer, scene, camera); if (small) post.taps.value = 20;
+  await wait(); const night = realEnv(renderer, scene, [card.group, vista.halo.m, world.snow, world.band, burst.m, world.shoot]); for (const g of [world.group, vista.group]) g.traverse(o => { if (o.material?.envMap === env) o.material.envMap = night; });
+  const post = makePost(renderer, scene, camera), glowAt = [V(0, BASE + 5.2, TZ), V(HOME.x + 1.2, BASE + 1.6, HOME.z + 3)];
 
   // ── 화질. 느린 기기에서는 해상도와 잎 수를 단계적으로 줄인다
   let level = 0, W = 1, H = 1, aspect = 1, tall = true; const STEPS = [1, .72, .5, .34];
@@ -43,7 +44,7 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, r = Math.min(devicePixelRatio || 1, Math.sqrt(budget * STEPS[level] / (w * h)));
     W = Math.max(2, Math.round(w * r)); H = Math.max(2, Math.round(h * r)); aspect = w / h; tall = aspect < .9;
     renderer.setSize(W, H, false); post.size(W, H); camera.aspect = aspect; U.uMaxC.value = H * .021;
-    world.tree.count = Math.round(world.all * [small ? .82 : 1, .8, .66, .52][level]); post.taps.value = [small ? 20 : 28, 18, 14, 10][level];
+    world.tree.count = Math.round(world.all * [small ? .82 : 1, .8, .66, .52][level]); post.taps.value = [small ? 20 : 28, 18, 14, 10][level]; post.ao.value = [small ? 8 : 12, 8, 6, 0][level];
   }
   const meter = { sum: 0, n: 0, was: 0, lock: false };
   function measure(dt) {
@@ -70,6 +71,7 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
 
   let mode = 'card', s = 0, rate = 1, idx = 0, from = null, now = spot.card(true), t = 0, holds = [], told = {}, ui = true, fadeTo = 1, cut = null, fade = 0, route = null;
   let land = 99, fly = 1, yaw = 0, yawTo = 0; // land: 카드가 내려앉은 뒤 지난 시간, fly: 카드가 별에서 날아온 정도
+  const seat = i => holds.length < 2 ? 2 : Math.round(i * 4 / (holds.length - 1)); // i번째 장면이 머무는 방울
   const lit = BALLS.map(() => 99), glow = BALLS.map(() => .1), ptr = { x: 0, y: 0, X: 0, Y: 0 };
   const once = (k, f) => { if (!told[k]) { told[k] = 1; f(); } };
   const enter = m => { from = now; mode = m; s = 0; rate = 1; told = {}; };
@@ -101,9 +103,9 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
       U.uWave.value = s < 4.1 ? lerp(16, -2, smooth(.3, 2.6, s)) : lerp(-2, 16, smooth(4.2, 8, s)); U.uLit.value = lerp(.42, .2, smooth(.5, 2.6, s)); if (s > 4.4) once('glow', () => hooks.glow?.());
       if (s >= ENTER) go(0);
     } else if (mode === 'line') {
-      const k = ease(clamp(s / FLY)), b = spot.ball(idx); q = mix(from, b, k); q.p.z += Math.sin(Math.PI * k) * (idx ? .7 : 0); q.p.z -= smooth(FLY, FLY + 8, s) * .35; sway = .32;
-      if (s > FLY * .66) once('line', () => { lit[idx] = 0; burst.fire(BALLS[idx].p, 1.15); hooks.line?.(idx); }); if (s > FLY + holds[idx] - .55) once('leave', () => hooks.leave?.(idx));
-      if (s >= FLY + holds[idx]) idx < 4 ? go(idx + 1) : finale();
+      const k = ease(clamp(s / FLY)), b = spot.ball(seat(idx)); q = mix(from, b, k); q.p.z += Math.sin(Math.PI * k) * (idx ? .7 : 0); q.p.z -= smooth(FLY, FLY + 8, s) * .35; sway = .32;
+      if (s > FLY * .66) once('line', () => { lit[seat(idx)] = 0; burst.fire(BALLS[seat(idx)].p, 1.15); hooks.line?.(idx); }); if (s > FLY + holds[idx] - .55) once('leave', () => hooks.leave?.(idx));
+      if (s >= FLY + holds[idx]) idx < holds.length - 1 ? go(idx + 1) : finale();
     } else if (mode === 'end') {
       const k = ease(clamp(s / OUT)); q = mix(from, spot.end(), k); q.p.x += Math.sin((s - OUT) * .06) * smooth(OUT, OUT + 6, s) * 2.2; sway = .7; world.band.material.uniforms.uShow.value = smooth(1.2, 5, s); wantSpin = s > OUT + 2.5;
       if (s > OUT * .72) once('end', () => hooks.end?.()); const c = (s - 4.6) % 13, x = c / 1.15, sh = world.shoot; sh.visible = s > 4.6 && x < 1; if (sh.visible) { const A = tall ? [16, 58] : [58, 52], B = tall ? [-13, 44] : [14, 33]; sh.position.set(lerp(A[0], B[0], x), lerp(A[1], B[1], x), -115); sh.rotation.z = Math.atan2(B[1] - A[1], B[0] - A[0]); sh.material.uniforms.k.value = Math.sin(Math.PI * x); }
@@ -115,16 +117,16 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
     const flat = mode === 'enter' ? 1 - smooth(.2, 1.7, s) : 1, out = 1 - Math.pow(1 - fly, 3), G = card.group, side = tall ? 0 : clamp((aspect - .9) / .7); land += dt; G.visible = mode !== 'dress' && mode !== 'line' && mode !== 'end' && fly > .01 && q.p.z > -.5;
     if (G.visible) { G.position.set(Math.sin(out * Math.PI) * 2.2, lerp(BASE + TALL, 0, out) + Math.sin(out * Math.PI) * 1.6 + (calm ? 0 : .09 * Math.sin(t * 1.1) * flat * fly), lerp(TZ + 2, 0, out)); G.scale.setScalar(lerp(.06, 1, smooth(0, .85, out))); G.rotation.set(-.13 * flat + (1 - out) * .7, (-.3 * side + (tall ? .1 * Math.sin(t * .55) : .05 * Math.sin(t * .55))) * flat - (1 - out) * 11, (1 - out) * .8 + .015 * Math.sin(t * .8) * flat); }
     const on = G.visible ? smooth(.75, 1, out) * flat : 0; U.uCard.value = on; vista.halo.m.visible = on > .01; vista.halo.show.value = on; vista.halo.at.copy(G.position); U.uRing.value.set(land * 17, land < 4 && G.visible ? 1.5 * Math.exp(-land * 1.5) : 0); renderer.shadowMap.autoUpdate = G.visible;
-    // 글자 방울: 불이 들어오면 환해졌다가 은은하게 남고, 살짝 흔들린다
+    // 무늬 방울: 불이 들어오면 환해졌다가 은은하게 남고, 살짝 흔들린다
     world.letters.forEach((l, i) => { lit[i] += dt; const a = lit[i], on = a < 98; glow[i] += ((on ? .62 + 2.1 * Math.exp(-a * 1.5) : .1) - glow[i]) * (1 - Math.exp(-dt * 9)); l.skin.material.emissiveIntensity = glow[i]; const w = on ? Math.exp(-a * .75) : 0; l.hang.rotation.z = .16 * w * Math.sin(a * 3.3) + .012 * Math.sin(t * .9 + i); l.hang.rotation.y = .2 * w * Math.sin(a * 2.1) + .05 * Math.sin(t * .5 + i * 2); });
     burst.age.value += dt; const st = world.star, fk = mode === 'end' ? lerp(.55, 1.25, smooth(.5, 4, s)) : mode === 'line' ? .5 : mode === 'enter' ? .12 + .95 * smooth(7.2, 7.7, s) - .4 * smooth(7.8, 8.4, s) : mode === 'drone' ? .12 + 1.3 * smooth(8.6, 9.1, s) - .8 * smooth(9.6, 11, s) : mode === 'dress' ? .3 : .6; st.flare.material.uniforms.k.value += (fk - st.flare.material.uniforms.k.value) * (1 - Math.exp(-dt * 5)); st.G.rotation.y = Math.sin(t * .4) * .35 - yaw; st.m.emissiveIntensity = .3 + st.flare.material.uniforms.k.value * .9;
     world.warm.intensity = 22 + 62 * smooth(0, 5, U.uWave.value);
     ptr.X += (ptr.x - ptr.X) * (1 - Math.exp(-dt * 3)); ptr.Y += (ptr.y - ptr.Y) * (1 - Math.exp(-dt * 3)); const m = calm ? 0 : sway;
     camera.position.copy(q.p).add(V((Math.sin(t * .31) * .55 + ptr.X * .9) * m, (Math.sin(t * .23 + 1) * .3 - ptr.Y * .5) * m, 0)); camera.lookAt(q.tgt); if (roll) camera.rotateZ(roll); camera.fov = fov; U.uPx.value = H / (2 * Math.tan(fov * Math.PI / 360)); camera.setViewOffset(W, H, q.sx * W, q.sy * H, W, H); camera.updateMatrixWorld();
-    U.uFocus.value = Math.max(.5, q.f); U.uAp.value = q.ap; camera.getWorldDirection(D3); world.snow.material.uniforms.uMid.value.copy(camera.position).addScaledVector(D3, 14);
+    post.glow(glowAt, smooth(-2, 14, U.uWave.value) * (.55 + U.uLit.value)); U.uFocus.value = Math.max(.5, q.f); U.uAp.value = q.ap; camera.getWorldDirection(D3); world.snow.material.uniforms.uMid.value.copy(camera.position).addScaledVector(D3, 14);
     fade += clamp(fadeTo - fade, -dt * 3.2, dt * (t < 2 ? .9 : 3.2)); post.fade.value = fade * fade * (3 - 2 * fade); if (cut && fade <= 0) { const f = cut; cut = null; f(); }
   }
-  function go(i) { jump(c => { enter('line'); idx = i; settled(); U.uLit.value = .2; if (c) { from = spot.ball(i); s = FLY * .6; } }); if (calm) { mode = 'rest'; } }
+  function go(i) { jump(c => { enter('line'); idx = i; settled(); U.uLit.value = .2; if (c) { from = spot.ball(seat(i)); s = FLY * .6; } }); if (calm) { mode = 'rest'; } }
   function finale() { jump(c => { enter('end'); U.uWave.value = 16; if (c) { from = spot.end(); s = OUT * .6; } }); if (calm) mode = 'rest'; }
 
   // ── 트리 위의 자리 찾기. 화면 좌표는 0~1
@@ -150,16 +152,16 @@ export async function makeStage(canvas, { name, tree, hooks = {}, calm = false, 
     intro(withUi) { ui = withUi; calm ? toCard() : start(); }, card(withUi) { ui = withUi; toCard(); },
     /** 드론을 건너뛴다 */
     hurry() { if (mode === 'drone' && s < 8.7) { fadeTo = 0; cut = () => { fadeTo = 1; s = 9.2; U.uWave.value = 16; }; } },
-    play(lengths) { holds = lengths.map(n => 3.1 + n * .1); ui = false; unwind(); fly = 1; if (calm) { mode = 'rest'; hooks.open?.(); fadeTo = 0; cut = () => { fadeTo = 1; hooks.inside?.(); hooks.glow?.(); enter('line'); idx = 0; from = spot.ball(0); s = FLY * .6; U.uWave.value = 16; }; } else enter('enter'); },
+    play(lengths) { holds = lengths.map(n => 3 + n * .095); ui = false; unwind(); fly = 1; if (calm) { mode = 'rest'; hooks.open?.(); fadeTo = 0; cut = () => { fadeTo = 1; hooks.inside?.(); hooks.glow?.(); enter('line'); idx = 0; from = spot.ball(seat(0)); s = FLY * .6; U.uWave.value = 16; }; } else enter('enter'); },
     /** 화면을 누르면 다음으로. 들어가는 동안에는 빨리 넘긴다 */
     next() { if (mode === 'enter' && s > 1) rate = 3.2; else if (mode === 'line') { if (s < FLY * .66) rate = 2.5; else if (s < FLY + holds[idx] - .55) { rate = 1; s = FLY + holds[idx] - .55; } } },
     // 꾸미기
     dress(b, r) { const was = mode === 'dress'; deck.b = b; deck.r = r; if (was) return; enter('dress'); dim(); settled(); deck.zoom = 1; deck.y = 6.2; card.open(0); if (calm) { from = null; now = spot.dress(); s = 2; } },
     tree(next, how) { dress.set(next, calm && how ? undefined : how); }, mark: i => dress.mark(i), find, pick, where, thumbs: tint => dress.thumbs(renderer, scene, lamps, tint),
     turn(dx) { yawTo += dx * (mode === 'dress' ? 4.4 / deck.zoom : 3) * Math.min(aspect, 1.3) * 1.2; }, pan(dy) { if (deck.zoom > 1.05) deck.y = clamp(deck.y + dy * 18 / deck.zoom, 1.2, 12); }, get zoom() { return deck.zoom; }, set zoom(z) { deck.zoom = clamp(z, 1, 3); },
-    skip(sec) { for (let a = 0; a < sec; a += 1 / 30) step(1 / 30); step(0); post.render(); }, get state() { return { mode, s, idx, level, W, H, land, yaw, fly, twigs: world.tree.count, info: renderer.info.render }; },
+    skip(sec) { for (let a = 0; a < sec; a += 1 / 30) step(1 / 30); step(0); post.render(); }, get state() { return { mode, s, idx, count: holds.length, level, W, H, land, yaw, fly, twigs: world.tree.count, info: renderer.info.render }; },
   };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); api.pause(); hooks.lost?.(); });
   return api;
 }
-export { WORD, BASE };
+export { BASE };
