@@ -9,12 +9,26 @@ export const FOV = 40, TAN = Math.tan(FOV * Math.PI / 360);
 // 탁자는 z=0, 카드 안의 겨울밤은 z<0에 있다. 나무는 (0, BASE, TZ)에서 자란다
 export const TZ = -30, BASE = -3, TALL = 13, CARD = { w: 3, h: 4.2 };
 export const girth = h => 4.6 * (1 - h / TALL) + .22;
-export const ground = (x, z) => BASE - .15 + (.5 * Math.sin(x * .13 + 1) * Math.sin(z * .11) + .22 * Math.sin(x * .31 + z * .22)) * smooth(3, 14, Math.hypot(x, z - TZ));
+// 먼 산. 나무에서 70 넘게 떨어진 곳부터 솟고, 드론이 날아오는 앞쪽 골짜기와 달 아래는 낮게 둔다
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
+export const peaks = (x, z) => {
+  const r = Math.hypot(x, z - TZ), k = smooth(70, 200, r); if (!k) return 0;
+  let s = 0, a = .55, X = x * .017 + 3, Y = z * .017 + 8; for (let i = 0; i < 5; i++) { const n = 1 - Math.abs(noise(X, Y) * 2 - 1); s += a * n * n; a *= .46; [X, Y] = [X * 1.7 + Y * 1.1 + 5, Y * 1.7 - X * 1.1 + 2]; }
+  return k * lerp(24, 74, smooth(.25, .75, Math.abs(x) / r)) * lerp(1, smooth(34, 110, Math.abs(x)), smooth(-30, 30, z)) * (.12 + s);
+};
+export const ground = (x, z) => BASE - .15 + (.5 * Math.sin(x * .13 + 1) * Math.sin(z * .11) + .22 * Math.sin(x * .31 + z * .22)) * smooth(3, 14, Math.hypot(x, z - TZ)) + peaks(x, z);
+// 마을에서 나무까지 이어지는 등불 길
+export const LAMP = { from: -19, gap: 4.6, n: 30, side: 1.75 }, road = z => 5 * Math.sin(z * .05) * smooth(-20, 10, z);
+export const ROAD = `float road(float z){ return 5.*sin(z*.05)*smoothstep(-20., 10., z); }`;
 
 // 모든 재질이 함께 쓰는 값
 export const U = {
   uTime: { value: 0 }, uFocus: { value: 10 }, uAp: { value: 0 }, uMaxC: { value: 20 }, uPx: { value: 1000 },
-  uLit: { value: .6 }, uPeak: { value: 1.5 }, uWave: { value: -2 }, uClip: { value: 1 },
+  uLit: { value: .6 }, uPeak: { value: 1.5 }, uWave: { value: -2 }, uClip: { value: 0 },
+  uAir: { value: 1 }, uRing: { value: new THREE.Vector2(0, 0) }, uCard: { value: 0 }, uMoonR: { value: .034 }, uAur: { value: 1 },
+  uHue: { value: Array.from({ length: 4 }, () => new THREE.Vector3(1, .53, .18)) }, uPool: { value: new THREE.Vector3(1, .5, .17) }, // 트리 전구의 네 가지 색, 눈에 번지는 트리 빛
+  // 공기의 짙음, 땅에 퍼지는 빛 고리, 카드 아래 빛, 달 크기, 오로라 세기
 };
 
 export const NOISE = `
@@ -26,8 +40,10 @@ float vn3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x), f.y),
              mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x), mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x), f.y), f.z); }
 float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+7.3; a*=.5; } return s; }`;
-export const FOG = `vec3 night(vec3 c, float d){ float f = 1.-exp(-pow(d*.0125, 1.7)); return mix(c, vec3(.030,.055,.115), f); }`;
+export const FOG = `uniform float uAir; vec3 night(vec3 c, float d){ float f = 1.-exp(-pow(d*.0125*uAir, 1.7)); return mix(c, vec3(.030,.055,.115), f); }`;
 export const LIT = `uniform float uLit, uPeak, uWave; float litAt(float h){ return mix(uLit, uPeak, smoothstep(0., 1.6, uWave-h)) + 1.6*exp(-pow((uWave-h-.8)*1.1, 2.)); }`;
+
+export const HUE = `uniform vec3 uHue[4]; vec3 hueAt(float p){ float k = fract(p*13.7)*4.; return k < 1. ? uHue[0] : k < 2. ? uHue[1] : k < 3. ? uHue[2] : uHue[3]; }`;
 
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 export function texture(c, srgb = true) { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }

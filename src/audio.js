@@ -49,6 +49,9 @@ export function makeAudio() {
     music() { if (!ac || timer) return; mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(1, ac.currentTime); start = ac.currentTime + .25; ni = bi = at = lap = 0; tick(); timer = setInterval(tick, 200); },
     /** 글자에 불이 켜지는 소리. 그때 흐르는 화음에서 음을 고른다 */
     chime(i) { if (!ac) return; const t = ac.currentTime + .01, bar = timer ? Math.max(0, Math.floor((t - start) / BAR)) % BARS.length : 0, c = CH[BARS[bar]].map(m => m + KEY); [c[1] + 24, c[2] + 24, c[3] + 24, c[1] + 36].forEach((m, k) => bell(t + k * .07, m, .1 - k * .014, sfx)); swish(t, .9, 5200, 8200, .03, 1.2, .08); },
+    /** 장식을 다는 소리. 달수록 음이 올라간다 */
+    pop(n) { if (!ac) return; const t = ac.currentTime + .005, k = [0, 2, 4, 7, 9][n % 5] + 12 * ((n / 5 | 0) % 2); bell(t, 74 + k, .15, sfx); bell(t + .05, 86 + k, .06, sfx); },
+    strew() { if (!ac) return; const t = ac.currentTime + .02; for (let i = 0; i < 16; i++) bell(t + i * .115, 62 + KEY + [0, 4, 7, 11, 12, 16, 19, 23][i % 8] + 12 * (i >> 3), .1, sfx); swish(t, 2, 1800, 6400, .035, .8, .6); },
     stop() { if (!ac) return; clearInterval(timer); timer = 0; const t = ac.currentTime; for (const g of [mus, wind]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .5); } },
     mute(v) { muted = v; if (ac) out.gain.setTargetAtTime(v ? 0 : .95, ac.currentTime, .05); }, get muted() { return muted; },
     sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); }, get playing() { return !!timer && ac.state === 'running'; },
