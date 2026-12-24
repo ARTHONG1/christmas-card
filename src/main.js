@@ -14,7 +14,7 @@ const audio = Object.fromEntries(['warm', 'unlock', 'open', 'inside', 'music', '
 
 const cover = c => c.to ? c.to + '에게' : c === SAMPLE ? '크리스마스 오행시' : '소중한 당신에게';
 async function letters(text) { // 카드에 새길 글자의 글꼴을 먼저 받는다. 늦으면 기본 글꼴로 간다
-  const f = document.fonts; if (f) await Promise.race([Promise.allSettled([f.load('700 50px "Pretendard Variable"', text), f.load('400 90px "Bagel Fat One"', 'Merry Christmas' + WORD.join(''))]), new Promise(r => setTimeout(r, 5000))]);
+  const f = document.fonts; if (f) await Promise.race([Promise.allSettled([f.load('700 50px "SUIT Variable"', text), f.load('800 90px "SUIT Variable"', 'Merry Christmas' + WORD.join(''))]), new Promise(r => setTimeout(r, 5000))]);
 }
 const still = v => v === 'form' || v === 'done';
 function show(v) {
@@ -157,6 +157,6 @@ if (history.state) history.replaceState(null, '', location.href); // 새로 고�
 (async () => {
   try { await letters(cover(card)); stage = await makeStage($('gl'), { name: cover(card), tree: card.tree, hooks, calm, progress: p => $('load').style.setProperty('--p', p) }); stage.intro(!received); addEventListener('orientationchange', () => setTimeout(refit, 250)); }
   catch (e) { console.warn('3D를 쓸 수 없어 글로 보여 준다', e); root.classList.add('flat'); stage = null; }
-  start(); setTimeout(audio.warm, 400); const f = document.fonts; f?.load('700 27px "Pretendard Variable"', card.lines.join('')).catch(() => {});
+  start(); setTimeout(audio.warm, 400); const f = document.fonts; f?.load('700 27px "SUIT Variable"', card.lines.join('')).catch(() => {});
 })();
 window.card = { get stage() { return stage; }, get view() { return view; }, get tree() { return tree; }, get data() { return card; }, sound };

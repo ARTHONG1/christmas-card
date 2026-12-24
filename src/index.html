@@ -16,9 +16,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236d0c18'/%3E%3Cpath d='M16 4l2.6 7.4L26 14l-7.4 2.6L16 28l-2.6-11.4L6 14l7.4-2.6z' fill='%23f3c469'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>/*FONTS*/</style>
 <style>
-:root{--red:#e5122e;--deep:#0a1330;--ink:#1b1a2e;--cream:#fff6e6;--gold:#ffd27a;--green:#0c7a4b;--pop:"Bagel Fat One","Pretendard Variable",sans-serif;--sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--safe:max(16px,env(safe-area-inset-bottom));--up:max(12px,env(safe-area-inset-top))}
+:root{--red:#e5122e;--deep:#0a1330;--ink:#1b1a2e;--cream:#fff6e6;--gold:#ffd27a;--green:#0c7a4b;--pop:"SUIT Variable",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--sans:"SUIT Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--safe:max(16px,env(safe-area-inset-bottom));--up:max(12px,env(safe-area-inset-top))}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#04060d;color:var(--cream);overflow:hidden;overscroll-behavior:none;font:500 16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0;padding:0}
@@ -43,14 +44,14 @@ button:disabled{opacity:.38;cursor:default}
 @media(hover:hover){.btn:hover:not(:disabled){background:#ff2743}.btn.sub:hover:not(:disabled){background:rgba(38,50,98,.8)}}
 
 .foot{position:absolute;left:0;right:0;bottom:0;padding:90px 20px calc(var(--safe) + 14px);text-align:center;background:linear-gradient(transparent,rgba(4,7,20,.6) 48%,rgba(4,7,20,.86))}
-.foot h1{font:400 clamp(33px,10vw,42px)/1.08 var(--pop);letter-spacing:-.01em;color:#fff;text-shadow:0 2px 22px rgba(3,6,20,.7)}
+.foot h1{font:800 clamp(33px,10vw,42px)/1.08 var(--pop);letter-spacing:-.035em;color:#fff;text-shadow:0 2px 22px rgba(3,6,20,.7)}
 .foot p{margin:9px 0 17px;color:rgba(255,246,230,.92);font-size:15.5px;line-height:1.45;letter-spacing:-.015em;word-break:keep-all;text-wrap:balance}
 #home.on .foot{animation:rise 1s 1.6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 
 #closed{cursor:pointer}
 #closed .foot{pointer-events:none;padding-top:70px}
-#closed b{display:block;font:400 clamp(27px,8vw,36px)/1.2 var(--pop);color:#fff;text-shadow:0 2px 18px rgba(3,6,20,.8);overflow-wrap:anywhere}
+#closed b{display:block;font:800 clamp(27px,8vw,36px)/1.2 var(--pop);color:#fff;text-shadow:0 2px 18px rgba(3,6,20,.8);overflow-wrap:anywhere}
 #closed p{margin:4px 0 6px;font-size:16px}
 #closed .wait{display:block}#closed .tap{display:none}
 #closed.ready .wait{display:none}#closed.ready .tap{display:block;animation:nudge 1.5s ease-in-out infinite}
@@ -60,7 +61,7 @@ button:disabled{opacity:.38;cursor:default}
 #show{cursor:pointer;touch-action:pan-y}
 #line{position:absolute;left:0;right:0;bottom:0;padding:110px 24px calc(var(--safe) + 9vh);min-height:46%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(transparent,rgba(3,5,16,.64) 40%,rgba(3,5,16,.88));opacity:0;transition:opacity .5s}
 #line.on{opacity:1}
-#line b{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;margin-bottom:18px;font:400 52px/1 var(--pop);color:#fff;background:var(--red)}
+#line b{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;margin-bottom:18px;font:800 52px/1 var(--pop);color:#fff;background:var(--red)}
 #line[data-i="1"] b,#line[data-i="3"] b{background:var(--green)}
 #line.on b{animation:bounce .8s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes bounce{from{transform:scale(0) rotate(-40deg)}}
@@ -75,7 +76,7 @@ button:disabled{opacity:.38;cursor:default}
 #poem li{display:flex;align-items:flex-start;gap:10px;font:600 17px/1.5 var(--sans);letter-spacing:-.025em;color:#fff;word-break:keep-all;overflow-wrap:anywhere;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;transition-delay:calc(var(--n)*.2s + .3s)}
 #poem.on li{opacity:1;transform:none}
 #poem li+li{margin-top:7px}
-#poem li b{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;margin-top:-.1em;border-radius:50%;font:400 1em/1 var(--pop);background:var(--red)}
+#poem li b{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;margin-top:-.1em;border-radius:50%;font:800 1em/1 var(--pop);background:var(--red)}
 #poem li:nth-child(even) b{background:var(--green)}
 #poem .by{justify-content:flex-end;margin-top:14px;font-weight:700;color:var(--gold)}
 #after{position:absolute;left:0;right:0;bottom:calc(var(--safe) + 4px);opacity:0;visibility:hidden;transition:opacity .8s 1.6s,visibility 0s 1.6s;padding:0 20px}
@@ -127,7 +128,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 .sheet{background:rgba(4,7,22,.5);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:4}
 .leaf{position:relative;width:min(540px,calc(100% - 20px));margin:var(--up) auto var(--safe);padding:26px 18px 20px;color:var(--ink);background:#fffaf1;border-radius:28px}
-.leaf h2{font:400 28px/1.25 var(--pop);text-align:center;margin:2px 48px 16px;word-break:keep-all}
+.leaf h2{font:800 28px/1.25 var(--pop);text-align:center;margin:2px 48px 16px;word-break:keep-all}
 .leaf .btn.sub{background:#f0e7d8;color:var(--ink);box-shadow:none}
 @media(hover:hover){.leaf .btn.sub:hover{background:#e7dbc7}}
 .leaf :focus-visible{outline-color:var(--red)}
@@ -140,7 +141,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .f span{font-weight:700;white-space:nowrap}
 #verses{margin:8px 0;display:grid;gap:8px}
 .v{align-items:flex-start;padding-left:9px}
-.v b{flex:none;width:38px;height:38px;margin-top:6px;display:grid;place-items:center;border-radius:50%;font:400 23px/1 var(--pop);color:#fff;background:var(--red)}
+.v b{flex:none;width:38px;height:38px;margin-top:6px;display:grid;place-items:center;border-radius:50%;font:800 23px/1 var(--pop);color:#fff;background:var(--red)}
 .v:nth-child(even) b{background:var(--green)}
 .v.bad{box-shadow:inset 0 0 0 2px var(--red)}
 #msg{min-height:26px;margin:8px 0 6px;text-align:center;font-size:15px;font-weight:600;color:#c00d26}

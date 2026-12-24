@@ -22,9 +22,9 @@ function cover(g, w, h, name) {
   }
   g.save(); g.translate(cx, top - 30 * u); g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 - Math.PI / 2, q = (k % 2 ? 10 : k % 4 ? 26 : 50) * u; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); g.restore();
   for (let i = 0; i < 34; i++) { const x = lerp(110, 790, r()), y = lerp(130, 600, r()), k = clamp((y - 205) / 520); if (Math.abs(x - 450) < 90 + k * 210) continue; r() < .3 ? flake(x * u, y * u, (9 + r() * 9) * u, 2 * u) : (g.beginPath(), g.arc(x * u, y * u, (2 + r() * 2.6) * u, 0, 7), g.fill()); }
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `400 ${90 * u}px "Bagel Fat One"`; g.fillText('Merry Christmas', cx, 906 * u, w - 170 * u);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `800 ${90 * u}px "SUIT Variable"`; g.fillText('Merry Christmas', cx, 906 * u, w - 170 * u);
   g.lineWidth = 2 * u; g.beginPath(); g.moveTo(cx - 150 * u, 972 * u); g.lineTo(cx - 22 * u, 972 * u); g.moveTo(cx + 22 * u, 972 * u); g.lineTo(cx + 150 * u, 972 * u); g.stroke(); g.save(); g.translate(cx, 972 * u); g.rotate(Math.PI / 4); g.fillRect(-6 * u, -6 * u, 12 * u, 12 * u); g.restore();
-  g.font = `700 ${50 * u}px "Pretendard Variable"`; g.fillText(name, cx, 1066 * u, w - 220 * u);
+  g.font = `700 ${50 * u}px "SUIT Variable"`; g.fillText(name, cx, 1066 * u, w - 220 * u);
 }
 
 /** 밤하늘에 떠 있는 카드. 표지 너머의 뚫린 틀로 겨울밤이 보인다 */
